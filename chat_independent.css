@@ -86,7 +86,7 @@ div.cc-msg.cc-mine > span.cc-bubble::after {
     top: 15px;
     right: -7px;
 }
-.cc-bubble:not(.mine)::before {
+.cc-msg:not(.cc-mine) > .cc-bubble::before {
     content: "";
     position: absolute;
     left: -10px;
@@ -95,7 +95,7 @@ div.cc-msg.cc-mine > span.cc-bubble::after {
     height: 0;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
-    border-right: 10px solid #d6e5f5;
+    border-right: 10px solid #333;
 }
 .cc-mine .cc-bubble { background: var(--main, #3d1212); }
 .cc-name {
