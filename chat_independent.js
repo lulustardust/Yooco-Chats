@@ -35,7 +35,8 @@ const firebaseConfig = {
 
 const HISTORY_COUNT = 10;        // so viele ältere Nachrichten sieht man beim Öffnen
 const HEARTBEAT_MS = 30000;      // Anwesenheits-Signal
-const PRESENCE_STALE_MS = 90000; // ohne Signal länger als das = offline
+const PRESENCE_STALE_MS = 180000; // ohne Signal länger als das = offline (großzügig, weil Hintergrund-Tabs gebremst werden)
+const SOUND_STALE_MS = 300000;   // Verlassen-Ton erst, wenn jemand 5 Min. kein Signal mehr sendet
 const TYPING_TTL_MS = 5000;      // "schreibt …" verschwindet nach dieser Zeit
 const TYPING_THROTTLE_MS = 3000; // höchstens alle 3 s ein Schreib-Signal senden
 const KICK_MINUTES = 15;         // Dauer der Sperre nach "Kicken"
@@ -131,7 +132,8 @@ const KICK_MINUTES = 15;         // Dauer der Sperre nach "Kicken"
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
 
-  function playSound(kind) {
+  function playSound(kind, who) {
+    console.info("[chat] Ton:", kind, who || "");
     if (!soundOn) return;
     if (kind === "msg") { tone(880, 0, 0.12, 0.15); tone(1175, 0.10, 0.16, 0.15); }
     else if (kind === "join") { tone(523, 0, 0.10, 0.12); tone(784, 0.10, 0.16, 0.12); }
@@ -304,10 +306,15 @@ const KICK_MINUTES = 15;         // Dauer der Sperre nach "Kicken"
     const rows = freshRows().sort(function (a, b) { return a.username.localeCompare(b.username); });
 
     // Betreten/Verlassen erkennen (erste Auswertung ist nur die Ausgangslage, ohne Ton)
-    const names = new Set(rows.map(function (u) { return u.username; }));
+    // Für die Töne gilt eine längere Schwelle als für die Anzeige, damit kurze Aussetzer
+    // (z. B. Hintergrund-Tabs) keinen Betreten-/Verlassen-Ton auslösen.
+    const nowMs = Date.now();
+    const names = new Set(presenceRows.filter(function (u) {
+      return u.username && u.lastSeen && (nowMs - u.lastSeen.toMillis()) < SOUND_STALE_MS;
+    }).map(function (u) { return u.username; }));
     if (prevNames) {
-      names.forEach(function (n) { if (!prevNames.has(n) && (!me || n !== me.username)) playSound("join"); });
-      prevNames.forEach(function (n) { if (!names.has(n) && (!me || n !== me.username)) playSound("leave"); });
+      names.forEach(function (n) { if (!prevNames.has(n) && (!me || n !== me.username)) playSound("join", n); });
+      prevNames.forEach(function (n) { if (!names.has(n) && (!me || n !== me.username)) playSound("leave", n); });
     }
     prevNames = names;
 
@@ -400,7 +407,7 @@ const KICK_MINUTES = 15;         // Dauer der Sperre nach "Kicken"
         snap.docChanges().forEach(function (ch) {
           if (ch.type !== "added") return;
           const m = ch.doc.data();
-          if (!m.system && (!me || m.username !== me.username)) playSound("msg");
+          if (!m.system && (!me || m.username !== me.username)) playSound("msg", m.username);
         });
       }
       firstLive = false;
@@ -481,4 +488,8 @@ const KICK_MINUTES = 15;         // Dauer der Sperre nach "Kicken"
   }
   setInterval(renderUsers, 15000);  // veraltete Einträge ausblenden / Verlassen erkennen
   setInterval(renderTyping, 1500);  // "schreibt …" nach Ablauf ausblenden
+  // Sobald ein Tab wieder sichtbar wird, sofort ein Lebenszeichen senden
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { beat(); renderUsers(); }
+  });
 })();
