@@ -9,7 +9,7 @@
   border: 5px double var(--sec3, #333);
   box-sizing: border-box;
   text-align: left;
-  font-family: var(--font1, sans-serif);
+  font-family: var(--font, sans-serif);
 }
 
 .cc-head {
