@@ -72,7 +72,21 @@
   font-size: 12px;
   line-height: 1.5;
   min-width: 0;
+  position: relative;
+  display: inline-block;
 }
+div.cc-msg.cc-mine > span.cc-bubble::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    FONT-WEIGHT: 500;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-left: 7px solid var(--main);
+    top: 15px;
+    right: -7px;
+}
+
 .cc-mine .cc-bubble { background: var(--main, #3d1212); }
 .cc-name {
   display: block; font-weight: bold; font-size: 10px;
