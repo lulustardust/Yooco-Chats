@@ -268,7 +268,7 @@ const KICK_MINUTES = 15;         // Dauer der Sperre nach "Kicken"
     a.className = "cc-user-name";
     a.textContent = u.username;
     if (u.profileUrl && (u.profileUrl.charAt(0) === "/" || isHttp(u.profileUrl))) {
-      a.href = u.profileUrl; a.target = "_top";
+      a.href = u.profileUrl; a.target = "_blank";
     }
     li.appendChild(a);
 
